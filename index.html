@@ -81,8 +81,8 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 76px; }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+    html { scroll-padding-top: 76px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
     body {
       margin: 0;
@@ -413,7 +413,7 @@
       .page-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "side" "main"; padding-top: 0; gap: 1.5rem; }
       .side-column {
         position: sticky; top: 0; z-index: 40; max-height: none; overflow: visible; margin: 0 -1.25rem; padding: .6rem 1.25rem;
-        background: color-mix(in srgb, var(--background) 94%, transparent); backdrop-filter: blur(10px);
+        background: var(--background);
         border-bottom: 1px solid var(--outline-variant); gap: 0;
       }
       .side-column .brand, .side-column > h3, .side-column > .inset { display: none; }
@@ -3247,6 +3247,14 @@
     window.addEventListener('scroll', function () { onScroll(); toggleFab(); }, { passive: true });
     onScroll();
 
+    document.querySelectorAll('.toc-list a').forEach(function (a) {
+      a.addEventListener('click', function (ev) {
+        const t = $(a.getAttribute('href').slice(1));
+        if (!t) return;
+        ev.preventDefault();
+        t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
     const links = Array.prototype.slice.call(document.querySelectorAll('.toc-list a'));
     if (!('IntersectionObserver' in window) || !links.length) return;
     const map = {};
@@ -3258,7 +3266,10 @@
           const a = map[e.target.id];
           if (a) {
             a.classList.add('is-current');
-            if (window.innerWidth <= 980) a.scrollIntoView({ inline: 'center', block: 'nearest' });
+            const list = a.closest('.toc-list');
+            if (list && window.innerWidth <= 980 && list.scrollWidth > list.clientWidth) {
+              list.scrollLeft = a.offsetLeft - (list.clientWidth - a.offsetWidth) / 2;
+            }
           }
         }
       });
